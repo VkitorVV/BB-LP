@@ -3,15 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
-import ClientTrackers from '@/components/ClientTrackers';
-import {
-  getCheckoutMeta,
-  getOfferTrackingSection,
-  getSessionId,
-  getUtmParams,
-} from '@/lib/clientTracking';
-import { trackInternalCta } from '@/lib/trackInternalCta';
-import type { CheckoutType } from '@/lib/trackingConfig';
 import {
   Check,
   ShieldCheck,
@@ -408,56 +399,6 @@ export default function SalesPage() {
     setIsEditingCheckout(false);
   };
 
-  const trackCheckoutClick = (
-    checkoutType: CheckoutType,
-    targetUrl: string,
-    buttonLocation = 'oferta',
-    clickKind = 'checkout',
-  ) => {
-    const checkoutMeta = getCheckoutMeta(checkoutType);
-    const offerSection = getOfferTrackingSection();
-
-    try {
-      fetch('/api/track-click', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({
-          sessionId: getSessionId(),
-          checkoutType,
-          checkoutLabel: checkoutMeta.label,
-          checkoutPrice: checkoutMeta.price,
-          buttonLocation,
-          targetUrl,
-          clickKind,
-          currentSectionId: offerSection.id,
-          currentSectionTitle: offerSection.title,
-          currentSectionOrder: offerSection.order,
-          timestamp: new Date().toISOString(),
-          ...getUtmParams(),
-        }),
-      }).catch(() => {});
-    } catch {
-      // Tracking cannot block checkout navigation.
-    }
-  };
-
-  const trackOfferJump = () => {
-    const offerSection = getOfferTrackingSection();
-    trackInternalCta({
-      ctaLabel: 'QUERO FAZER DEGRADES MAIS LIMPOS',
-      buttonLocation: 'cta_intermediario',
-      sourceSectionId: 'cta-material-por-dentro',
-      sourceSectionTitle: '04 - CTA INTERMEDIARIO',
-      sourceSectionOrder: 4,
-      targetSectionId: offerSection.id,
-      targetSectionTitle: offerSection.title,
-      targetSectionOrder: offerSection.order,
-      sessionId: getSessionId(),
-      utms: getUtmParams(),
-    });
-  };
-
   const handleCheckoutClick = (type: 'completo' | 'basico' | 'desconto' | React.MouseEvent<HTMLAnchorElement>) => {
     if (typeof type === 'object' && 'preventDefault' in type) {
       const e = type;
@@ -473,7 +414,6 @@ export default function SalesPage() {
 
     return (e: React.MouseEvent<HTMLAnchorElement>) => {
       const currentUrl = type === 'completo' ? checkoutUrl : type === 'basico' ? checkoutUrlBasico : checkoutUrlDesconto;
-      const targetUrl = e.currentTarget.href || currentUrl;
       const nativeEvent = e.nativeEvent as MouseEvent & { flagged?: boolean };
       if (nativeEvent.flagged === true || nativeEvent.isTrusted === false) return;
 
@@ -486,13 +426,6 @@ export default function SalesPage() {
         return;
       }
 
-      const checkoutType = type === 'completo'
-        ? 'kit_completo'
-        : type === 'basico'
-          ? 'plano_basico'
-          : 'kit_desconto_popup';
-      const buttonLocation = type === 'completo' ? 'oferta' : 'popup_upgrade';
-      trackCheckoutClick(checkoutType, targetUrl, buttonLocation);
     };
   };
 
@@ -977,7 +910,6 @@ export default function SalesPage() {
 
 
       <main className="overflow-hidden">
-        <ClientTrackers />
         {/* HERO SECTION */}
         <section className="hero pt-10 pb-6 sm:pt-16 sm:pb-10" id="inicio">
           <div className="container max-w-4xl mx-auto px-4 flex flex-col items-center text-center">
@@ -1184,7 +1116,6 @@ export default function SalesPage() {
                 <a 
                   className="button button--gold block text-center w-full max-w-md py-4 px-6 font-extrabold text-xs sm:text-sm tracking-wider uppercase transition-all duration-200" 
                   href="#oferta"
-                  onClick={trackOfferJump}
                 >
                   QUERO FAZER DEGRADÊS MAIS LIMPOS <b className="ml-1">›</b>
                 </a>
@@ -1490,7 +1421,6 @@ export default function SalesPage() {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      trackCheckoutClick('plano_basico_popup_open', 'popup_upgrade', 'oferta', 'popup_open');
                       setIsUpgradeOpen(true);
                     }}
                   >
@@ -1841,12 +1771,6 @@ export default function SalesPage() {
                           setTempCheckoutUrlBasico(checkoutUrlBasico);
                           setTempCheckoutUrlDesconto(checkoutUrlDesconto);
                           setIsEditingCheckout(true);
-                        } else {
-                          const targetUrl = e.currentTarget.href || checkoutUrlDesconto;
-                          const nativeEvent = e.nativeEvent as MouseEvent & { flagged?: boolean };
-                          if (nativeEvent.flagged !== true && nativeEvent.isTrusted !== false) {
-                            trackCheckoutClick('kit_desconto_popup', targetUrl, 'popup_upgrade');
-                          }
                         }
                       }}
                     >
@@ -1868,12 +1792,6 @@ export default function SalesPage() {
                           setTempCheckoutUrlBasico(checkoutUrlBasico);
                           setTempCheckoutUrlDesconto(checkoutUrlDesconto);
                           setIsEditingCheckout(true);
-                        } else {
-                          const targetUrl = e.currentTarget.href || checkoutUrlBasico;
-                          const nativeEvent = e.nativeEvent as MouseEvent & { flagged?: boolean };
-                          if (nativeEvent.flagged !== true && nativeEvent.isTrusted !== false) {
-                            trackCheckoutClick('plano_basico', targetUrl, 'popup_upgrade');
-                          }
                         }
                       }}
                     >

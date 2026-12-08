@@ -13,15 +13,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
-  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-  const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
-
   return (
     <html lang="pt-BR">
       <head>
         <link rel="preload" as="image" href="/image/hero/hero.webp" />
         <link rel="preload" as="image" href="/image/o-problema/problema.webp" />
         <link rel="preload" as="image" href="/image/popup-upgrade-mockup/plano-completo.webp" />
+
+        <script src="https://mitrack.discloud.dev/t.js" data-id="l-X00kYy_4iFzgBX" data-key="mtk_a8LBPrEsyfqqCuHc.czCZQ3KlfF_6dGPWl2dhlQ.C2gMsrdBxhA0Czj2ff4EASvP1IRxlGt4AoXcURqd2KdSK4UKZzpDRjDNnRMR_eUBLHFTHtnR9R_7AXuhJP4y-9INsZIRs2QdWWc" defer></script>
 
         <Script id="checkout-safety-net" strategy="beforeInteractive">
           {`
@@ -45,54 +44,9 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
           `}
         </Script>
 
-        {/* Required by UTMify pixel.js. Keep before the pixel and do not async-load it separately. */}
-        <Script
-          id="utmify-sha256"
-          src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.11.1/sha256.min.js"
-          strategy="beforeInteractive"
-        />
-
-        {/* UTMify/Facebook pixel id. Must exist before pixel.js executes. */}
-        <Script id="utmify-pixel-id" strategy="beforeInteractive">
-          {`
-            window.pixelId = "6a63d85a3d9edbac213bdd0e";
-          `}
-        </Script>
-
-        {/* UTMify/Facebook pixel. Loaded once after sha256 and pixelId are available. */}
-        <Script
-          id="utmify-pixel"
-          src="https://cdn.utmify.com.br/scripts/pixel/pixel.js"
-          strategy="afterInteractive"
-        />
-
-        {/* UTMify UTMs. Loaded once and kept separate from checkout/navigation logic. */}
-        <Script
-          id="utmify-utms"
-          src="https://cdn.utmify.com.br/scripts/utms/latest.js"
-          strategy="afterInteractive"
-        />
       </head>
       <body suppressHydrationWarning>
         {children}
-
-        {clarityId && (
-          <Script id="clarity-init" strategy="lazyOnload">
-            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityId}");`}
-          </Script>
-        )}
-
-        {gaId && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
-            </Script>
-          </>
-        )}
       </body>
     </html>
   );
