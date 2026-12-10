@@ -20,7 +20,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
         <link rel="preload" as="image" href="/image/o-problema/problema.webp" />
         <link rel="preload" as="image" href="/image/popup-upgrade-mockup/plano-completo.webp" />
 
-        <script src="https://mitrack.discloud.dev/t.js" data-id="l-X00kYy_4iFzgBX" data-key="mtk_a8LBPrEsyfqqCuHc.czCZQ3KlfF_6dGPWl2dhlQ.C2gMsrdBxhA0Czj2ff4EASvP1IRxlGt4AoXcURqd2KdSK4UKZzpDRjDNnRMR_eUBLHFTHtnR9R_7AXuhJP4y-9INsZIRs2QdWWc" defer></script>
+        <script src="https://mitrack.discloud.app/t.js" data-id="l-X00kYy_4iFzgBX" data-key="mtk_a8LBPrEsyfqqCuHc.czCZQ3KlfF_6dGPWl2dhlQ.C2gMsrdBxhA0Czj2ff4EASvP1IRxlGt4AoXcURqd2KdSK4UKZzpDRjDNnRMR_eUBLHFTHtnR9R_7AXuhJP4y-9INsZIRs2QdWWc" defer></script>
 
         <Script id="checkout-safety-net" strategy="beforeInteractive">
           {`
