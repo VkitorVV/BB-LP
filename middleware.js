@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 
 const MITRACK_ORIGIN = 'https://mitrack.discloud.app';
 const OPERATION_ID = 'l-X00kYy_4iFzgBX';
-const DATA_KEY = 'mtk_a8LBPrEsyfqqCuHc.czCZQ3KlfF_6dGPWl2dhlQ.C2gMsrdBxhA0Czj2ff4EASvP1IRxlGt4AoXcURqd2KdSK4UKZzpDRjDNnRMR_eUBLHFTHtnR9R_7AXuhJP4y-9INsZIRs2QdWWc';
 const CACHE_TTL_MS = 60_000;
 const FETCH_TIMEOUT_MS = 2_500;
 
@@ -27,7 +26,7 @@ async function getAbTests() {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const url = `${MITRACK_ORIGIN}/api/mt/c?id=${encodeURIComponent(OPERATION_ID)}&op=${encodeURIComponent(OPERATION_ID)}&key=${encodeURIComponent(DATA_KEY)}`;
+    const url = `${MITRACK_ORIGIN}/api/mt/c?operation_id=${encodeURIComponent(OPERATION_ID)}`;
     const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
     if (!res.ok) return { tests: cachedTests || [], source: `http-${res.status}` };
 
